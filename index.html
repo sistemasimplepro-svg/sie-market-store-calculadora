@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Costos — SIE Market Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F131A;
+    --panel:#161C26;
+    --panel-alt:#1C2430;
+    --border:#2A3342;
+    --border-soft:#232B38;
+    --text:#E8ECF1;
+    --text-dim:#8B96A6;
+    --text-faint:#5C6779;
+    --cyan:#3FD6C8;
+    --cyan-dim:#245952;
+    --amber:#F0A93C;
+    --amber-dim:#5c451f;
+    --red:#E15B5B;
+    --red-dim:#54282a;
+    --green:#4CC98A;
+    --green-dim:#1f4635;
+    --radius:10px;
+    --display: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, #141b25 0%, var(--bg) 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.5;
+    min-height:100vh;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* header */
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--cyan);
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+  }
+  h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(24px,3.4vw,34px);
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+  }
+  header p{color:var(--text-dim);font-size:14.5px;margin:0;max-width:560px;}
+
+  /* layout */
+  .grid{
+    display:grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width: 900px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+
+  .panel h2{
+    font-family:var(--display);
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-dim);
+    margin:0 0 16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel h2 span.n{
+    font-family:var(--mono);
+    color:var(--text-faint);
+    font-size:12px;
+  }
+
+  .field-group{margin-bottom:18px;}
+  .field-group:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .hint{
+    font-size:11.5px;
+    color:var(--text-faint);
+    margin-top:5px;
+    line-height:1.4;
+  }
+  input[type=text], input[type=number]{
+    width:100%;
+    background:var(--panel-alt);
+    border:1px solid var(--border);
+    border-radius:7px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14.5px;
+    padding:10px 12px;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input[type=text]:focus, input[type=number]:focus{
+    border-color:var(--cyan);
+  }
+  input[disabled]{
+    opacity:.45;
+    cursor:not-allowed;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  @media (max-width:520px){ .row3{grid-template-columns:1fr 1fr;} }
+
+  /* toggle pills */
+  .toggle{
+    display:flex;
+    background:var(--panel-alt);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:3px;
+    gap:3px;
+  }
+  .toggle button{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:var(--body);
+    font-size:13px;
+    font-weight:500;
+    padding:9px 8px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .toggle button.active{
+    background:var(--cyan-dim);
+    color:var(--cyan);
+  }
+
+  details{
+    border-top:1px dashed var(--border);
+    margin-top:18px;
+    padding-top:14px;
+  }
+  summary{
+    cursor:pointer;
+    font-size:12.5px;
+    color:var(--text-dim);
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    font-family:var(--mono);
+  }
+  summary:hover{color:var(--cyan);}
+  details .field-group{margin-top:16px;}
+
+  button.primary{
+    width:100%;
+    margin-top:4px;
+    background:transparent;
+    border:1px solid var(--cyan);
+    color:var(--cyan);
+    font-family:var(--body);
+    font-weight:600;
+    font-size:13.5px;
+    padding:11px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  button.primary:hover{background:var(--cyan-dim);}
+
+  /* OUTPUT / monitor panel */
+  .monitor{
+    position:sticky;
+    top:20px;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
+      var(--panel);
+    border:1px solid var(--border);
+  }
+  .status{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 16px;
+    border-radius:8px;
+    margin-bottom:20px;
+    border:1px solid var(--border-soft);
+  }
+  .status .dot{
+    width:10px;height:10px;border-radius:50%;
+    flex-shrink:0;
+  }
+  .status .label{
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+  .status.green{background:rgba(76,201,138,.08);border-color:var(--green-dim);}
+  .status.green .dot{background:var(--green);box-shadow:0 0 10px var(--green);}
+  .status.green .label{color:var(--green);}
+  .status.amber{background:rgba(240,169,60,.08);border-color:var(--amber-dim);}
+  .status.amber .dot{background:var(--amber);box-shadow:0 0 10px var(--amber);}
+  .status.amber .label{color:var(--amber);}
+  .status.red{background:rgba(225,91,91,.08);border-color:var(--red-dim);}
+  .status.red .dot{background:var(--red);box-shadow:0 0 10px var(--red);}
+  .status.red .label{color:var(--red);}
+
+  .metric-big{margin-bottom:20px;}
+  .metric-big .lbl{font-size:12px;color:var(--text-dim);margin-bottom:4px;}
+  .metric-big .val{
+    font-family:var(--mono);
+    font-size:34px;
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .metric-row{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:10px 12px;
+    margin-bottom:20px;
+  }
+  .metric{
+    background:var(--panel-alt);
+    border:1px solid var(--border-soft);
+    border-radius:7px;
+    padding:12px 14px;
+  }
+  .metric .lbl{font-size:11px;color:var(--text-faint);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;}
+  .metric .val{font-family:var(--mono);font-size:18px;font-weight:600;}
+
+  /* breakdown bar */
+  .breakdown{margin-bottom:6px;}
+  .breakdown .lbl{font-size:11px;color:var(--text-faint);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;}
+  .bar{
+    display:flex;
+    width:100%;
+    height:10px;
+    border-radius:5px;
+    overflow:hidden;
+    background:var(--panel-alt);
+    margin-bottom:10px;
+  }
+  .bar div{height:100%;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;}
+  .legend .item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-dim);}
+  .legend .sw{width:8px;height:8px;border-radius:2px;}
+
+  /* comparator */
+  .compare-wrap{margin-top:20px;}
+  .compare-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .compare-head h2{margin:0;}
+  .compare-actions{display:flex;gap:8px;}
+  .btn-sm{
+    background:var(--panel-alt);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    font-family:var(--body);
+    font-size:12.5px;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .btn-sm:hover{color:var(--text);border-color:var(--cyan);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  td{
+    padding:10px;
+    border-bottom:1px solid var(--border-soft);
+    font-family:var(--mono);
+    color:var(--text);
+    white-space:nowrap;
+  }
+  td.name{font-family:var(--body);white-space:normal;}
+  tr:last-child td{border-bottom:none;}
+  .tag{
+    display:inline-block;
+    font-family:var(--body);
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+  }
+  .tag.green{background:rgba(76,201,138,.12);color:var(--green);}
+  .tag.amber{background:rgba(240,169,60,.12);color:var(--amber);}
+  .tag.red{background:rgba(225,91,91,.12);color:var(--red);}
+  .empty-row td{color:var(--text-faint);font-family:var(--body);text-align:center;padding:26px 10px;}
+  .rm{
+    background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:15px;
+  }
+  .rm:hover{color:var(--red);}
+
+  footer{
+    margin-top:36px;
+    padding-top:18px;
+    border-top:1px solid var(--border-soft);
+    font-size:12px;
+    color:var(--text-faint);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">SIE Market Store // Panel de costos</div>
+    <h1>Calculadora de costos y márgenes</h1>
+    <p>Cargá un producto, revisá el margen real y sumalo al comparador. Pensada para tu mix de Unidrop (dropshipping) y Seguridad Total (stock propio).</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <h2>Producto <span class="n">01</span></h2>
+      <div class="field-group">
+        <label for="productName">Nombre del producto</label>
+        <input type="text" id="productName" placeholder="Ej: Cámara WiFi interior 2K">
+      </div>
+
+      <div class="field-group">
+        <label>Modo de abastecimiento</label>
+        <div class="toggle" id="sourceToggle">
+          <button data-val="dropship" class="active">Dropshipping (Unidrop)</button>
+          <button data-val="stock">Stock propio (Seguridad Total)</button>
+        </div>
+        <div class="hint" id="sourceHint">Unidrop despacha directo — sin envío a tu cargo en AMBA. Verificá el costo fuera de AMBA.</div>
+      </div>
+
+      <div class="row2 field-group">
+        <div>
+          <label for="costProduct">Costo del producto (ARS)</label>
+          <input type="number" id="costProduct" value="0" min="0" step="100">
+        </div>
+        <div>
+          <label for="shippingCost">Costo de envío (ARS)</label>
+          <input type="number" id="shippingCost" value="0" min="0" step="100">
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px;">Cobro <span class="n">02</span></h2>
+      <div class="field-group">
+        <label>Pasarela de pago</label>
+        <div class="toggle" id="gatewayToggle">
+          <button data-val="mp" class="active">Mercado Pago</button>
+          <button data-val="pn">Pago Nube</button>
+        </div>
+      </div>
+
+      <div class="row2 field-group">
+        <div>
+          <label for="gatewayFeePct">Comisión pasarela (%)</label>
+          <input type="number" id="gatewayFeePct" value="0" min="0" step="0.1">
+          <div class="hint">Consultá tu tasa vigente — cambia con frecuencia.</div>
+        </div>
+        <div>
+          <label for="tnFeePct">Costo transacción Tiendanube (%)</label>
+          <input type="number" id="tnFeePct" value="2" min="0" step="0.1">
+          <div class="hint" id="tnHint">Plan Inicial: ~2% salvo que cobres con Pago Nube.</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px;">Costos adicionales <span class="n">03</span></h2>
+      <div class="row2 field-group">
+        <div>
+          <label for="warrantyPct">Reserva garantías/devoluciones (%)</label>
+          <input type="number" id="warrantyPct" value="3" min="0" step="0.5">
+        </div>
+        <div>
+          <label for="iibbPct">IIBB / Ingresos Brutos (%)</label>
+          <input type="number" id="iibbPct" value="0" min="0" step="0.5">
+          <div class="hint">Depende de tu jurisdicción y condición fiscal — confirmalo con tu contador.</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px;">Inversión en Ads <span class="n">04</span></h2>
+      <div class="row2 field-group">
+        <div>
+          <label for="cpaFixed">CPA — Costo por compra ($)</label>
+          <input type="number" id="cpaFixed" value="0" min="0" step="100">
+          <div class="hint" id="cpaUsdHint">Lo que te cuesta conseguir una venta con Meta Ads. Poné 0 si esta venta es orgánica.</div>
+        </div>
+        <div>
+          <label for="usdRate">Cotización USD (opcional)</label>
+          <input type="number" id="usdRate" value="0" min="0" step="1">
+          <div class="hint">Para ver el CPA en dólares, como lo muestra tu cuenta de Meta Ads.</div>
+        </div>
+      </div>
+
+      <details>
+        <summary>+ Costos fijos prorrateados (opcional)</summary>
+        <div class="row2 field-group">
+          <div>
+            <label for="fixedMonthly">Plan Tiendanube + apps ($/mes)</label>
+            <input type="number" id="fixedMonthly" value="0" min="0" step="100">
+          </div>
+          <div>
+            <label for="monthlyUnits">Ventas estimadas (unid/mes)</label>
+            <input type="number" id="monthlyUnits" value="0" min="0" step="1">
+          </div>
+        </div>
+      </details>
+
+      <h2 style="margin-top:26px;">Precio <span class="n">05</span></h2>
+      <div class="row2 field-group">
+        <div>
+          <label for="marginTarget">Margen objetivo (%)</label>
+          <input type="number" id="marginTarget" value="30" min="0" max="95" step="1">
+        </div>
+        <div>
+          <label for="salePrice">Precio de venta (ARS)</label>
+          <input type="number" id="salePrice" value="0" min="0" step="100">
+        </div>
+      </div>
+      <button class="primary" id="suggestBtn">Sugerir precio según margen objetivo</button>
+
+      <button class="primary" id="addBtn" style="margin-top:10px;">+ Agregar al comparador</button>
+    </div>
+
+    <!-- OUTPUT PANEL -->
+    <div class="panel monitor">
+      <h2>Resultado</h2>
+      <div class="status green" id="statusBox">
+        <div class="dot"></div>
+        <div class="label" id="statusLabel">CARGÁ UN PRECIO PARA EMPEZAR</div>
+      </div>
+
+      <div class="metric-big">
+        <div class="lbl">Resultado neto por unidad <span style="color:var(--text-faint);font-weight:400;">(después de ads)</span></div>
+        <div class="val" id="outProfit">$ 0</div>
+        <div class="hint" id="outGrossHint" style="margin-top:8px;">Utilidad bruta antes de ads: $ 0</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric">
+          <div class="lbl">Margen real (neto)</div>
+          <div class="val" id="outMargin">0%</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Margen bruto (s/ads)</div>
+          <div class="val" id="outGrossMargin">0%</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">ROAS actual</div>
+          <div class="val" id="outROAS">—</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Break-even ROAS</div>
+          <div class="val" id="outBreakEven">—</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Markup s/costo</div>
+          <div class="val" id="outMarkup">0%</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">ROI</div>
+          <div class="val" id="outROI">0%</div>
+        </div>
+        <div class="metric">
+          <div class="lbl">Costo total unitario</div>
+          <div class="val" id="outCost">$ 0</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="lbl">Composición del precio de venta</div>
+        <div class="bar" id="breakdownBar"></div>
+        <div class="legend" id="breakdownLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARATOR -->
+  <div class="panel compare-wrap">
+    <div class="compare-head">
+      <h2 style="margin:0;">Comparador de productos</h2>
+      <div class="compare-actions">
+        <button class="btn-sm" id="exportBtn">Descargar CSV</button>
+        <button class="btn-sm" id="clearBtn">Vaciar</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Origen</th>
+          <th>Precio</th>
+          <th>Costo total</th>
+          <th>Ganancia</th>
+          <th>Margen</th>
+          <th>ROI</th>
+          <th>ROAS</th>
+          <th>Break-even</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="compareBody">
+        <tr class="empty-row"><td colspan="10">Todavía no agregaste productos. Completá el formulario y tocá "Agregar al comparador".</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <footer>
+    <span>Los datos viven solo en esta sesión del navegador — no se guardan al cerrar la pestaña. Exportá a CSV si querés conservarlos.</span>
+    <span>SIE Market Store</span>
+  </footer>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let sourceMode = 'dropship';
+  let gateway = 'mp';
+  let compareRows = [];
+
+  // toggles
+  document.getElementById('sourceToggle').addEventListener('click', e=>{
+    if(e.target.tagName!=='BUTTON') return;
+    sourceMode = e.target.dataset.val;
+    [...e.currentTarget.children].forEach(b=>b.classList.toggle('active', b===e.target));
+    const hint = $('sourceHint');
+    if(sourceMode==='dropship'){
+      hint.textContent = 'Unidrop despacha directo — sin envío a tu cargo en AMBA. Verificá el costo fuera de AMBA.';
+    } else {
+      hint.textContent = 'Vos gestionás envío y stock. Cargá el costo real del despacho (Correo Argentino / OCA / Andreani).';
+    }
+    recalc();
+  });
+
+  document.getElementById('gatewayToggle').addEventListener('click', e=>{
+    if(e.target.tagName!=='BUTTON') return;
+    gateway = e.target.dataset.val;
+    [...e.currentTarget.children].forEach(b=>b.classList.toggle('active', b===e.target));
+    const tnFee = $('tnFeePct');
+    const tnHint = $('tnHint');
+    if(gateway==='pn'){
+      tnFee.value = 0;
+      tnFee.disabled = true;
+      tnHint.textContent = 'Bonificado: Pago Nube no paga el costo por transacción de Tiendanube.';
+    } else {
+      tnFee.disabled = false;
+      tnFee.value = 2;
+      tnHint.textContent = 'Plan Inicial: ~2% salvo que cobres con Pago Nube. Ajustá según tu plan.';
+    }
+    recalc();
+  });
+
+  const inputs = ['costProduct','shippingCost','gatewayFeePct','tnFeePct','warrantyPct','iibbPct','cpaFixed','usdRate','fixedMonthly','monthlyUnits','salePrice'];
+  inputs.forEach(id => $(id).addEventListener('input', recalc));
+
+  function num(id){ return parseFloat($(id).value) || 0; }
+
+  function compute(){
+    const baseCost = num('costProduct') + num('shippingCost');
+    const fixedMonthly = num('fixedMonthly');
+    const monthlyUnits = num('monthlyUnits');
+    const fixedPerUnit = (fixedMonthly>0 && monthlyUnits>0) ? fixedMonthly/monthlyUnits : 0;
+    const feePct = num('gatewayFeePct') + num('tnFeePct') + num('warrantyPct') + num('iibbPct');
+    const price = num('salePrice');
+    const feesAmount = price * feePct/100;
+    const cpa = num('cpaFixed');
+    const grossProfit = price - baseCost - fixedPerUnit - feesAmount; // Utilidad Bruta, antes de ads
+    const totalCost = baseCost + fixedPerUnit + feesAmount + cpa;
+    const profit = price - totalCost; // Resultado Neto, después de ads
+    const marginPct = price>0 ? (profit/price*100) : 0;
+    const grossMarginPct = price>0 ? (grossProfit/price*100) : 0;
+    const markupPct = baseCost>0 ? (profit/baseCost*100) : 0;
+    const roiBase = baseCost + fixedPerUnit;
+    const roiPct = roiBase>0 ? (profit/roiBase*100) : 0;
+    const roasActual = cpa>0 ? (price/cpa) : 0;
+    const breakEvenRoas = grossProfit>0 ? (price/grossProfit) : 0;
+    return {baseCost, fixedPerUnit, feePct, feesAmount, cpa, grossProfit, grossMarginPct, totalCost, profit, marginPct, markupPct, roiPct, roasActual, breakEvenRoas, price};
+  }
+
+  function fmt(n){ return '$ ' + Math.round(n).toLocaleString('es-AR'); }
+  function pct(n){ return n.toFixed(1) + '%'; }
+
+  function recalc(){
+    const r = compute();
+    $('outProfit').textContent = fmt(r.profit);
+    $('outGrossHint').textContent = 'Utilidad bruta antes de ads: ' + fmt(r.grossProfit);
+    $('outMargin').textContent = pct(r.marginPct);
+    $('outGrossMargin').textContent = pct(r.grossMarginPct);
+    $('outMarkup').textContent = pct(r.markupPct);
+    $('outROI').textContent = pct(r.roiPct);
+    $('outCost').textContent = fmt(r.totalCost);
+    $('outROAS').textContent = r.roasActual>0 ? r.roasActual.toFixed(2)+'x' : '—';
+    $('outBreakEven').textContent = r.breakEvenRoas>0 ? r.breakEvenRoas.toFixed(2)+'x' : '—';
+
+    const usdRate = num('usdRate');
+    const cpaHint = $('cpaUsdHint');
+    if(usdRate>0 && r.cpa>0){
+      cpaHint.textContent = '≈ USD ' + (r.cpa/usdRate).toFixed(2) + ' — lo que te cuesta conseguir una venta con Ads.';
+    } else {
+      cpaHint.textContent = 'Lo que te cuesta conseguir una venta con Meta Ads. Poné 0 si esta venta es orgánica.';
+    }
+
+    const box = $('statusBox'), label = $('statusLabel');
+    box.className = 'status';
+    if(r.price<=0){
+      box.classList.add('amber'); label.textContent = 'CARGÁ UN PRECIO PARA EMPEZAR';
+    } else if(r.marginPct>=25){
+      box.classList.add('green'); label.textContent = 'RENTABLE';
+    } else if(r.marginPct>=10){
+      box.classList.add('amber'); label.textContent = 'MARGEN AJUSTADO';
+    } else {
+      box.classList.add('red'); label.textContent = 'EN RIESGO / PÉRDIDA';
+    }
+
+    // breakdown bar
+    const bar = $('breakdownBar'), legend = $('breakdownLegend');
+    bar.innerHTML=''; legend.innerHTML='';
+    if(r.price>0){
+      const segs = [
+        {label:'Costo base', val: r.baseCost, color:'#8B96A6'},
+        {label:'Costos fijos', val: r.fixedPerUnit, color:'#5C6779'},
+        {label:'Comisiones + IIBB + reservas', val: r.feesAmount, color:'#F0A93C'},
+        {label:'Ads (CPA)', val: r.cpa, color:'#E15B5B'},
+        {label:'Ganancia neta', val: Math.max(r.profit,0), color:'#3FD6C8'},
+      ];
+      segs.forEach(s=>{
+        const w = Math.max(0, s.val/r.price*100);
+        if(w<=0) return;
+        const d = document.createElement('div');
+        d.style.width = w+'%';
+        d.style.background = s.color;
+        bar.appendChild(d);
+        const li = document.createElement('div');
+        li.className='item';
+        li.innerHTML = `<span class="sw" style="background:${s.color}"></span>${s.label} (${w.toFixed(0)}%)`;
+        legend.appendChild(li);
+      });
+    }
+  }
+
+  $('suggestBtn').addEventListener('click', ()=>{
+    const baseCost = num('costProduct') + num('shippingCost');
+    const fixedMonthly = num('fixedMonthly');
+    const monthlyUnits = num('monthlyUnits');
+    const fixedPerUnit = (fixedMonthly>0 && monthlyUnits>0) ? fixedMonthly/monthlyUnits : 0;
+    const cpa = num('cpaFixed');
+    const feePct = num('gatewayFeePct') + num('tnFeePct') + num('warrantyPct') + num('iibbPct');
+    const marginTarget = num('marginTarget');
+    const denom = 1 - (feePct+marginTarget)/100;
+    if(denom<=0){
+      alert('La suma de comisiones + margen objetivo supera el 100%. Ajustá los valores.');
+      return;
+    }
+    const price = (baseCost+fixedPerUnit+cpa) / denom;
+    $('salePrice').value = Math.round(price);
+    recalc();
+  });
+
+  $('addBtn').addEventListener('click', ()=>{
+    const r = compute();
+    const name = $('productName').value.trim() || 'Producto sin nombre';
+    if(r.price<=0){ alert('Cargá un precio de venta antes de agregar.'); return; }
+    compareRows.push({
+      name, source: sourceMode==='dropship'?'Dropshipping':'Stock propio',
+      price:r.price, totalCost:r.totalCost, profit:r.profit, marginPct:r.marginPct, roiPct:r.roiPct,
+      roasActual:r.roasActual, breakEvenRoas:r.breakEvenRoas
+    });
+    renderCompare();
+  });
+
+  $('clearBtn').addEventListener('click', ()=>{
+    compareRows = [];
+    renderCompare();
+  });
+
+  function renderCompare(){
+    const body = $('compareBody');
+    body.innerHTML='';
+    if(compareRows.length===0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="10">Todavía no agregaste productos. Completá el formulario y tocá "Agregar al comparador".</td></tr>';
+      return;
+    }
+    compareRows.forEach((row, i)=>{
+      const tr = document.createElement('tr');
+      let tagClass = row.marginPct>=25?'green':(row.marginPct>=10?'amber':'red');
+      tr.innerHTML = `
+        <td class="name">${row.name}</td>
+        <td>${row.source}</td>
+        <td>${fmt(row.price)}</td>
+        <td>${fmt(row.totalCost)}</td>
+        <td>${fmt(row.profit)}</td>
+        <td><span class="tag ${tagClass}">${pct(row.marginPct)}</span></td>
+        <td>${pct(row.roiPct)}</td>
+        <td>${row.roasActual>0?row.roasActual.toFixed(2)+'x':'—'}</td>
+        <td>${row.breakEvenRoas>0?row.breakEvenRoas.toFixed(2)+'x':'—'}</td>
+        <td><button class="rm" data-i="${i}">✕</button></td>
+      `;
+      body.appendChild(tr);
+    });
+    body.querySelectorAll('.rm').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        compareRows.splice(parseInt(btn.dataset.i),1);
+        renderCompare();
+      });
+    });
+  }
+
+  $('exportBtn').addEventListener('click', ()=>{
+    if(compareRows.length===0){ alert('No hay productos para exportar.'); return; }
+    let csv = 'Producto,Origen,Precio,Costo Total,Ganancia,Margen %,ROI %,ROAS,Break-even ROAS\n';
+    compareRows.forEach(r=>{
+      csv += `"${r.name}",${r.source},${Math.round(r.price)},${Math.round(r.totalCost)},${Math.round(r.profit)},${r.marginPct.toFixed(1)},${r.roiPct.toFixed(1)},${r.roasActual.toFixed(2)},${r.breakEvenRoas.toFixed(2)}\n`;
+    });
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'comparador_costos_sie.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  recalc();
+</script>
+</body>
+</html>
